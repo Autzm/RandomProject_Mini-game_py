@@ -1,71 +1,76 @@
 import random
-#----------------------------------------------------
+from hero import Assasin
+from hero import Fighter
+from enemy import Bandit
+from enemy import Bandit_Boss
+
 def main():
-    character_hp = 25000
-    bandit_hp = 25000
+    welcome_display()
+    choice = character_selection()
+    match choice:
+        case 1:
+            hero = Assasin(80, 20)
+        case 2:
+            hero = Fighter(120, 15)
+        case 3:
+            print("❌ Invalid Choice")
 
-    print("========================================")
-    print("         DND BATTLE GAME")
-    print("========================================")
-    print("  Objective: Defeat the Bandit!")
-    print("========================================")
+    enemies = [Bandit(50, 10), Bandit_Boss(150, 18)]
+    for enemy in enemies:
+        while True:
+            hero.info()
+            enemy.info()
+            choice = move_selection()
+            match choice:
+                case 1:
+                    hero.attack_1()
+                case 2:
+                    hero.attack_2(enemy)
+                case 3:
+                    hero.sp_attack(enemy)
 
-    while True:
-        main_interface()
-        user_choice = int(input("Enter your choice: "))
-        damage = main_moveset(user_choice)
-        print("========================================")
-        print(f"Your dmg: {damage}")
+            eChoice = random.randint(1, 3)
+            match eChoice:
+                case 1:
+                    enemy.attack_1()
+                case 2:
+                    enemy.attack_2(hero)
+                case 3:
+                    enemy.sp_attack(hero)
 
-        if user_choice == 2:
-            self_damage = int(damage / 2)
-            print(f"Self damage: {self_damage}")
-            character_hp -= self_damage
+            if enemy.hp <= 0:
+                print("\n🏆 ═══════════════════════")
+                print("   YOU WIN! Enemy defeated!")
+                print("═══════════════════════════\n")
+                break
+            elif hero.hp <= 0:
+                print("\n💀 ═══════════════════════")
+                print("     GAME OVER! You died!")
+                print("═══════════════════════════\n")
+                break
 
-        if bandit_hp > 0:
-            bandit_hp -= damage
+def welcome_display():
+    print("\n╔══════════════════════════╗")
+    print("║     FIGHT  SIMULATOR     ║")
+    print("╚══════════════════════════╝\n")
 
-        if bandit_hp <= 0:
-            stats(character_hp, bandit_hp)
-            print("You Won!")
-            print("========================================")
-            break
+def character_selection():
+    print("Choose your Character:")
+    print("  1. ⚔️  Assassin")
+    print("  2. 🛡️  Fighter")
+    print("─────────────────────────")
+    choice = int(input("  Enter choice: "))
+    return choice
 
-        bandit_dmg = bandit_damage()
-        print("========================================")
-        print(f"Bandit dmg: {bandit_dmg}")
-        character_hp -= bandit_dmg
+def move_selection():
+    print("\n─────────────────────────")
+    print("Select your Move:")
+    print("  1. 💊  Heal")
+    print("  2. ⚔️  Damage")
+    print("  3. 💥  Special Attack")
+    print("─────────────────────────")
+    mChoice = int(input("  Enter choice: "))
+    return mChoice
 
-        if character_hp <= 0:
-            stats(0, bandit_hp)
-            print("Game over. You lost!")
-            print("========================================")
-            break
-
-        stats(character_hp, bandit_hp)
-#----------------------------------------------------
-def main_moveset(user_choice):
-    if user_choice == 1:
-        damage = 150 * random.randint(1, 6)
-    elif user_choice == 2:
-        damage = 1000 * random.randint(1, 6)
-    return damage
-#----------------------------------------------------
-def main_interface():
-    print("========================================")
-    print("1. Attack       (150 x Dice Roll)")
-    print("2. Risk Attack  (1000 x Dice Roll, half damages you)")
-    print("========================================")
-#----------------------------------------------------
-def stats(character_hp, bandit_hp):
-    print("========================================")
-    print(f"Your HP:    {character_hp}")
-    print(f"Bandit HP:  {bandit_hp}")
-    print("========================================")
-#----------------------------------------------------
-def bandit_damage():
-    damage = 300 * random.randint(1, 10)
-    return damage
-#----------------------------------------------------
 if __name__ == "__main__":
     main()
